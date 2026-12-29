@@ -1,72 +1,51 @@
-<h1 align="center" id="title">REST Countries SvleteKit</h1>
+# REST Countries SvelteKit
 
-<p align="center"><img src="https://socialify.git.ci/abhisheksharm-3/rest-countries-svelte/image?description=1&amp;descriptionEditable=SvelteKit%20website%20using%20the%20REST%20Countries%20API%20for%20exploring%20detailed%20country%20information.&amp;font=Source%20Code%20Pro&amp;language=1&amp;name=1&amp;owner=1&amp;pattern=Charlie%20Brown&amp;theme=Dark" alt="project-image"></p>
+A country explorer: search 250 countries and territories, filter by region, and open a page for each one with its flag, languages, currencies, timezones and neighbours.
 
-<p id="description">SvelteKit website using the REST Countries API for exploring detailed country information.</p>
+**Status: finished.** I built this to learn SvelteKit. It got one last update in December 2026 and is no longer maintained.
 
-<h2>🚀 Demo</h2>
+Live: [restcountriesvelte.vercel.app](https://restcountriesvelte.vercel.app/)
 
-[https://restcountriesvelte.vercel.app/](https://restcountriesvelte.vercel.app/)
+## History
 
-<h2>Project Screenshots:</h2>
+- **July 2024:** built over two days as a solution to the Frontend Mentor challenge "REST Countries API with color theme switcher". The challenge files are still in the repo.
+- **June to August 2025:** restyled, and the country page split into components.
+- **December 2026:** data and flags moved into the repo, every page prerendered.
 
-<div style="text-align: center;">
-  <figure>
-    <img src="https://raw.githubusercontent.com/abhisheksharm-3/rest-countries-svelte/main/static/demo/desktop-dark.png" alt="Desktop Dark Mode" >
-    <figcaption style="text-align: center; margin-top: 8px;">Desktop Dark Mode</figcaption>
-  </figure>
-</div>
+The site as it looked in July 2024:
 
-<div style="text-align: center;">
-  <figure>
-    <img src="https://raw.githubusercontent.com/abhisheksharm-3/rest-countries-svelte/main/static/demo/desktop-light.png" alt="Desktop Light Mode" >
-    <figcaption style="text-align: center; margin-top: 8px;">Desktop Light Mode</figcaption>
-  </figure>
-</div>
+| Light | Dark |
+|---|---|
+| ![Home page in light mode, July 2024](static/demo/desktop-light.png) | ![Home page in dark mode, July 2024](static/demo/desktop-dark.png) |
 
-  <figure style="text-align: center;">
-    <img src="https://raw.githubusercontent.com/abhisheksharm-3/rest-countries-svelte/main/static/demo/mobile-dark.png" alt="Mobile Dark Mode" width="377" height="820">
-    <figcaption style="text-align: center; margin-top: 8px;">Mobile Dark Mode</figcaption>
-  </figure>
+## Why the data is bundled
 
-  <figure style="text-align: center;">
-    <img src="https://raw.githubusercontent.com/abhisheksharm-3/rest-countries-svelte/main/static/demo/mobile-light.png" alt="Mobile Light Mode" width="377" height="820">
-    <figcaption style="text-align: center; margin-top: 8px;">Mobile Light Mode</figcaption>
-  </figure>
+The site used to call the REST Countries v3.1 API on every visit. That version was retired and its replacement needs a key, so the live site ended up showing 0 countries. The data now sits in `src/lib/server/countries.json` and the flags in `static/flags`. The build turns them into 251 static pages, with no server, API or key.
 
+What that means for the numbers:
 
-<h2>🛠️ Installation Steps:</h2>
+- **Population is a snapshot from around 2020**, not live. India is listed at 1,380,004,385.
+- Names, capitals, borders and currencies are as of world-countries 5.1.0.
+- Coat of arms, driving side, first day of the week and flag descriptions came from the old API. I had no bundled source for them, so those fields are gone.
+- A field with no value, such as Antarctica's capital, is hidden.
 
-<p>1. Clone the Repository</p>
+`scripts/build-data.mjs` shows how the two sources were joined, including one correction: Vatican City is a UN observer, not a member.
 
-```
-git clone https://github.com/abhisheksharm-3/rest-countries-svelte.git
-```
-
-<p>2. Switch to Cloned Directory</p>
-
-```
-cd rest-countries-svelte
-```
-
-<p>3. Use your package manager to install dependencies</p>
+## Run it
 
 ```
 bun install
+bun run dev
 ```
 
-<p>4. Start the Development Server</p>
+`bun run build` writes the static site to `build`, and `bun run check` runs the type check.
 
-```
-bun dev
-```
+## Built with
 
-<h2>💻 Built with</h2>
+SvelteKit 2, Svelte 4, TypeScript, Tailwind CSS 3 and shadcn-svelte.
 
-Technologies used in the project:
+## Data credits
 
-- SvelteKit: Framework used to build the web application.
-- TypeScript: Language used for writing the code.
-- REST Countries API: External API used to fetch country data.
-- Tailwind CSS: Utility-first CSS framework used for styling.
-- shadcn-svelte: Port of shadcn for Svelte used for Consistent Design
+- [world-countries](https://github.com/mledoze/countries) 5.1.0 by Mohammed Le Doze: names, capitals, regions, borders, currencies, languages, demonyms, areas and UN membership. It is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). `src/lib/server/countries.json` is derived from it and is available under the same licence.
+- `data.json` from the [Frontend Mentor challenge](https://www.frontendmentor.io/challenges/rest-countries-api-with-color-theme-switcher-5cacc469fec04111f7b848ca): population and timezones, plus currencies for three places world-countries leaves empty.
+- Flags from [Flagpedia](https://flagpedia.net), which bases them on Wikimedia Commons files and states they are in the public domain.
