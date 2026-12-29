@@ -1,44 +1,32 @@
 import type { PageServerLoad } from "./$types";
+import countriesData from '$lib/server/countries.json';
 
 export interface Country {
   name: {
     common: string;
   };
+  // Name used in the starter data ("Turkey" for "Türkiye"), so search finds both.
+  starterName: string;
   population: number;
   region: string;
   capital: string[];
   flags: {
     svg: string;
-    alt?: string;
   };
 }
 
-export const load: PageServerLoad = async ({ fetch }) => {
-  try {
-    const fields = 'name,population,region,capital,flags';
-    const url = `https://restcountries.com/v3.1/all?fields=${fields}`;
-    
-    const response = await fetch(url);
-    
-    if (!response.ok) {
-      throw new Error(`API request failed with status ${response.status}`);
-    }
-    
-    const countries: Country[] = await response.json();
-    
-    if (!Array.isArray(countries)) {
-      throw new Error('API response was not an array');
-    }
-    countries.sort((a, b) => a.name.common.localeCompare(b.name.common));
-    
-    return { countries };
+export const load: PageServerLoad = () => {
+  const countries: Country[] = countriesData.map(
+    ({ name, starterName, population, region, capital, flags }) => ({
+      name: { common: name.common },
+      starterName,
+      population,
+      region,
+      capital,
+      flags
+    })
+  );
+  countries.sort((a, b) => a.name.common.localeCompare(b.name.common, 'en'));
 
-  } catch (err) {
-    console.error('Failed to load countries:', err);
-    const message = err instanceof Error ? err.message : 'An unknown error occurred while fetching data.';
-    return {
-      countries: [],
-      error: message
-    };
-  }
+  return { countries };
 };

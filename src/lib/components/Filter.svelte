@@ -1,7 +1,6 @@
 <script lang="ts">
   import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
-  import { createEventDispatcher } from 'svelte';
 
   /**
    * The list of regions to display in the filter.
@@ -10,9 +9,7 @@
    */
   export let regions: string[] = [];
 
-  const dispatch = createEventDispatcher<{ filter: { region: string } }>();
-  
-  let selectedRegion = 'All Regions';
+  export let selectedRegion = 'All Regions';
   let isOpen = false;
 
   // This map keeps the display logic (icons) encapsulated within this component.
@@ -39,9 +36,6 @@
   // This computed property finds the full object for the selected region.
   // It's more efficient than calling a function repeatedly in the template.
   $: selectedRegionObject = displayRegions.find(r => r.value === selectedRegion) ?? displayRegions[0];
-
-  // This reactive statement efficiently dispatches the filter event whenever the selection changes.
-  $: dispatch('filter', { region: selectedRegion });
 </script>
 
 <div class="relative w-full sm:w-64">

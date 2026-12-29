@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
+import countriesData from '$lib/server/countries.json';
 
 export interface BorderCountry {
   code: string;
@@ -12,118 +13,83 @@ export interface DetailedCountry {
   nativeNames: string[];
   population: number;
   region: string;
-  subregion: string;
-  capital: string;
-  tld: string;
-  currencies: string;
+  subregion?: string;
+  capital?: string;
+  tld?: string;
+  currencies?: string;
   currencySymbol?: string;
-  languages: string;
+  languages?: string;
   flagUrl: string;
-  flagAlt?: string;
-  flagDescription?: string;
-  coatOfArms?: string;
-  area: number;
+  area?: number;
   demonyms?: string;
-  drivingSide?: string;
   timezones: string[];
   unMember?: boolean;
-  startOfWeek?: string;
   maps: {
-    googleMaps?: string;
-    openStreetMaps?: string;
+    googleMaps: string;
+    openStreetMaps: string;
   };
   borderCountries: BorderCountry[];
 }
 
-export const load: PageServerLoad = async ({ params, fetch }) => {
-  const { countryName } = params;
+const countries: any[] = countriesData;
 
-  try {
-    const encodedCountryName = encodeURIComponent(countryName);
-    const response = await fetch(`https://restcountries.com/v3.1/name/${encodedCountryName}?fullText=true`);
+export const load: PageServerLoad = ({ params }) => {
+  const country = countries.find((c) => c.name.common === params.countryName);
 
-    if (!response.ok) {
-      throw error(404, 'Country not found');
-    }
-
-    const countryData: any[] = await response.json();
-
-    if (!countryData || countryData.length === 0) {
-      throw error(404, 'Country data not found');
-    }
-
-    const country = countryData[0];
-    const nativeNames: string[] = [];
-    if (country.name?.nativeName) {
-      Object.entries(country.name.nativeName).forEach(([langCode, nameObj]: [string, any]) => {
-        if (nameObj.common && country.languages?.[langCode]) {
-          nativeNames.push(`${nameObj.common} (${country.languages[langCode]})`);
-        }
-      });
-    }
-    
-    let borderCountries: BorderCountry[] = [];
-    
-    if (country.borders && country.borders.length > 0) {
-      const borderCodes = country.borders.join(',');
-      const borderResponse = await fetch(`https://restcountries.com/v3.1/alpha?codes=${borderCodes}`);
-      
-      if (borderResponse.ok) {
-        const borderData = await borderResponse.json();
-        borderCountries = borderData.map((border: any) => ({
-          code: border.cca3,
-          name: border.name.common
-        }));
-      }
-    }
-    let currencySymbol: string | undefined;
-    if (country.currencies) {
-      const firstCurrency = Object.values(country.currencies)[0] as any;
-      if (firstCurrency?.symbol) {
-        currencySymbol = firstCurrency.symbol;
-      }
-    }
-    let demonyms: string | undefined;
-    if (country.demonyms?.eng) {
-      demonyms = `${country.demonyms.eng.m} (male), ${country.demonyms.eng.f} (female)`;
-    }
-
-    const formattedCountry: DetailedCountry = {
-      name: country.name.common || 'Unknown',
-      officialName: country.name.official || country.name.common || 'Unknown',
-      nativeNames: nativeNames,
-      population: country.population || 0,
-      region: country.region || 'Unknown',
-      subregion: country.subregion || 'Unknown',
-      capital: country.capital ? country.capital[0] : 'N/A',
-      tld: country.tld ? country.tld[0] : 'N/A',
-      currencies: country.currencies 
-        ? Object.values(country.currencies).map((c: any) => c.name).join(', ') 
-        : 'N/A',
-      currencySymbol,
-      languages: country.languages 
-        ? Object.values(country.languages).join(', ') 
-        : 'N/A',
-      flagUrl: country.flags?.svg || country.flags?.png || '',
-      flagAlt: country.flags?.alt,
-      flagDescription: country.flags?.alt,
-      coatOfArms: country.coatOfArms?.svg || country.coatOfArms?.png,
-      area: country.area || 0,
-      demonyms,
-      drivingSide: country.car?.side,
-      timezones: country.timezones || [],
-      unMember: country.unMember,
-      startOfWeek: country.startOfWeek,
-      maps: {
-        googleMaps: country.maps?.googleMaps,
-        openStreetMaps: country.maps?.openStreetMaps
-      },
-      borderCountries
-    };
-
-    return { country: formattedCountry };
-  } catch (err: any) {
-    console.error('Error fetching country data:', err);
-    throw error(err.status || 500, err.message || 'Error fetching country data');
+  if (!country) {
+    throw error(404, 'Country not found');
   }
+
+  const nativeNames: string[] = [];
+  if (country.name?.nativeName) {
+    Object.entries(country.name.nativeName).forEach(([langCode, nameObj]: [string, any]) => {
+      if (nameObj.common && country.languages?.[langCode]) {
+        nativeNames.push(`${nameObj.common} (${country.languages[langCode]})`);
+      }
+    });
+  }
+  
+  const borderCountries: BorderCountry[] = country.borders.map((code: string) => ({
+    code,
+    name: countries.find((c) => c.cca3 === code).name.common
+  }));
+  let currencySymbol: string | undefined;
+  if (country.currencies) {
+    const firstCurrency = Object.values(country.currencies)[0] as any;
+    if (firstCurrency?.symbol) {
+      currencySymbol = firstCurrency.symbol;
+    }
+  }
+  let demonyms: string | undefined;
+  if (country.demonyms?.eng?.m) {
+    demonyms = `${country.demonyms.eng.m} (male), ${country.demonyms.eng.f} (female)`;
+  }
+
+  const [lat, lng] = country.latlng;
+
+  const formattedCountry: DetailedCountry = {
+    name: country.name.common,
+    officialName: country.name.official,
+    nativeNames: nativeNames,
+    population: country.population,
+    region: country.region,
+    subregion: country.subregion || undefined,
+    capital: country.capital[0],
+    tld: country.tld[0],
+    currencies: Object.values(country.currencies).map((c: any) => c.name).join(', ') || undefined,
+    currencySymbol,
+    languages: Object.values(country.languages).join(', ') || undefined,
+    flagUrl: country.flags.svg,
+    area: country.area,
+    demonyms,
+    timezones: country.timezones,
+    unMember: country.unMember,
+    maps: {
+      googleMaps: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+      openStreetMaps: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=5/${lat}/${lng}`
+    },
+    borderCountries
+  };
+
+  return { country: formattedCountry };
 };

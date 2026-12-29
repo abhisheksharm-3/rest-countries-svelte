@@ -1,12 +1,9 @@
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
   import Input from "./ui/input/input.svelte";
 
-  const dispatch = createEventDispatcher<{ search: { query: string } }>();
   export let searchQuery = "";
 
   let isFocused = false;
-  $: dispatch("search", { query: searchQuery });
 
   function clearSearch() {
     searchQuery = "";

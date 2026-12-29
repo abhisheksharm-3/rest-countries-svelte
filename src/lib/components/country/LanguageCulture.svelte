@@ -34,13 +34,6 @@
           <p class="text-muted-foreground leading-relaxed">{country.demonyms}</p>
         </div>
       {/if}
-      
-      {#if country.startOfWeek}
-        <div class="space-y-3">
-          <h3 class="font-semibold text-foreground/90">Week Starts On</h3>
-          <span class="inline-block px-3 py-1.5 bg-accent text-accent-foreground rounded-full text-sm font-medium capitalize">{country.startOfWeek}</span>
-        </div>
-      {/if}
     </div>
   </div>
 </DetailSection>

@@ -8,10 +8,15 @@
   let searchQuery = '';
   let selectedRegion = 'All Regions';
 
+  // Lowercase without accents, so "curacao" finds Curaçao.
+  const normalize = (text: string) =>
+    text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+  $: query = normalize(searchQuery.trim());
   $: filteredTerritories = data.countries.filter((country) => {
-    const matchesSearch = country.name.common
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
+    const matchesSearch =
+      normalize(country.name.common).includes(query) ||
+      normalize(country.starterName).includes(query);
     const matchesRegion =
       selectedRegion === 'All Regions' || country.region === selectedRegion;
     return matchesSearch && matchesRegion;
@@ -20,14 +25,6 @@
   $: totalPopulation = data.countries.reduce((sum, country) => sum + country.population, 0);
   $: regions = [...new Set(data.countries.map((c) => c.region).filter(Boolean))].sort();
 
-  function handleSearch(event: CustomEvent<{ query: string }>) {
-    searchQuery = event.detail.query;
-  }
-
-  function handleFilter(event: CustomEvent<{ region: string }>) {
-    selectedRegion = event.detail.region;
-  }
-  
   function clearFilters() {
     searchQuery = '';
     selectedRegion = 'All Regions';
@@ -89,6 +86,7 @@
           <div class="text-sm font-medium text-muted-foreground">Total Population</div>
         </div>
       </div>
+      <p class="text-sm text-muted-foreground">Population figures are a snapshot from around 2020, not live data.</p>
     </div>
   </div>
 </div>
@@ -96,11 +94,11 @@
 <div class="space-y-8">
   <div class="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
     <div class="max-w-md flex-1">
-      <Search on:search={handleSearch} />
+      <Search bind:searchQuery />
     </div>
     
     <div class="flex items-center gap-4">
-      <Filter regions={regions} on:filter={handleFilter} />
+      <Filter {regions} bind:selectedRegion />
     </div>
   </div>
 
@@ -154,7 +152,7 @@
             name={country.name.common}
             population={formatPopulation(country.population)}
             region={country.region}
-            capital={country.capital?.[0] ?? 'N/A'}
+            capital={country.capital[0]}
             image={country.flags.svg}
           />
         </div>

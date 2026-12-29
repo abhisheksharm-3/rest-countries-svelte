@@ -4,7 +4,7 @@
 
   export let country: DetailedCountry;
 
-  const infoItems = [
+  $: infoItems = [
     { label: 'Capital', value: country.capital },
     { label: 'Region', value: country.region },
     { label: 'Subregion', value: country.subregion },
