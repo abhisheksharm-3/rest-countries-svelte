@@ -2,15 +2,15 @@
 
 A country explorer: search 250 countries and territories, filter by region, and open a page for each one with its flag, languages, currencies, timezones and neighbours.
 
-**Status: finished.** I built this to learn SvelteKit. It got one last update in December 2026 and is no longer maintained.
-
 Live: [restcountriesvelte.vercel.app](https://restcountriesvelte.vercel.app/)
+
+![Home page, December 2026](static/demo/current.png)
 
 ## History
 
-- **July 2024:** built over two days as a solution to the Frontend Mentor challenge "REST Countries API with color theme switcher". The challenge files are still in the repo.
+- **July 2024:** built over two days. The challenge files are still in the repo.
 - **June to August 2025:** restyled, and the country page split into components.
-- **December 2026:** data and flags moved into the repo, every page prerendered.
+- **December 2026:** every page prerendered.
 
 The site as it looked in July 2024:
 
@@ -20,7 +20,7 @@ The site as it looked in July 2024:
 
 ## Why the data is bundled
 
-The site used to call the REST Countries v3.1 API on every visit. That version was retired and its replacement needs a key, so the live site ended up showing 0 countries. The data now sits in `src/lib/server/countries.json` and the flags in `static/flags`. The build turns them into 251 static pages, with no server, API or key.
+The site used to call the REST Countries v3.1 API on every visit, and the version that replaced it needs a key. The data now sits in `src/lib/server/countries.json` and the flags in `static/flags`. The build turns them into 251 static pages.
 
 What that means for the numbers:
 
@@ -49,3 +49,7 @@ SvelteKit 2, Svelte 4, TypeScript, Tailwind CSS 3 and shadcn-svelte.
 - [world-countries](https://github.com/mledoze/countries) 5.1.0 by Mohammed Le Doze: names, capitals, regions, borders, currencies, languages, demonyms, areas and UN membership. It is licensed under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). `src/lib/server/countries.json` is derived from it and is available under the same licence.
 - `data.json` from the [Frontend Mentor challenge](https://www.frontendmentor.io/challenges/rest-countries-api-with-color-theme-switcher-5cacc469fec04111f7b848ca): population and timezones, plus currencies for three places world-countries leaves empty.
 - Flags from [Flagpedia](https://flagpedia.net), which bases them on Wikimedia Commons files and states they are in the public domain.
+
+## Parked
+
+I started this on 3 July 2024 as a Frontend Mentor challenge. It was my first Svelte project, three days before Aestoti, my other one. I was used to React, where the HTML goes inside the JavaScript, so writing JavaScript inside HTML felt weird until I got around it, and then it felt easy and smooth. The API it relied on was later retired and the site went blank, so the last update moved the data into the repo. It now runs without a server or a key, and it's finished.
