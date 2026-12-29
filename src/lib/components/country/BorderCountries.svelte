@@ -9,7 +9,7 @@
   <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
     {#each borders as borderCountry}
       <a
-        href={`/country/${encodeURIComponent(borderCountry.name)}`}
+        href={`/country/${encodeURI(borderCountry.name)}`}
         class="group p-4 border border-border/40 rounded-lg bg-card/50 hover:bg-card/80 hover:border-border/80 transition-all duration-200 hover:scale-[1.02] text-center"
       >
         <span class="text-sm font-medium group-hover:text-primary transition-colors">{borderCountry.name}</span>

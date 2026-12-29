@@ -1,13 +1,20 @@
-<script>
+<script lang="ts">
+  import { onMount } from "svelte";
   import * as Card from "$lib/components/ui/card";
-  export let name = "World";
-  export let population = "7.9B";
-  export let region = "Earth";
-  export let capital = "Earth";
-  export let image = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Flag_of_the_United_Nations.svg/1280px-Flag_of_the_United_Nations.svg.png";
+  export let name: string;
+  export let population: string;
+  export let region: string;
+  export let capital: string | undefined;
+  export let image: string;
   
   let imageLoaded = false;
   let imageError = false;
+  let flag: HTMLImageElement;
+
+  onMount(() => {
+    // The flag can finish loading before hydration, and then on:load never fires.
+    if (flag.complete && flag.naturalWidth) imageLoaded = true;
+  });
   
   function handleImageLoad() {
     imageLoaded = true;
@@ -19,7 +26,7 @@
 </script>
 
 <a 
-  href={`/country/${encodeURIComponent(name)}`} 
+  href={`/country/${encodeURI(name)}`} 
   class="group block h-full transform transition-all duration-300 hover:scale-[1.02] hover:-translate-y-1"
 >
   <Card.Root class="relative flex flex-col h-full overflow-hidden border border-border/40 bg-card/50 backdrop-blur-sm transition-all duration-300 group-hover:border-border/80 group-hover:bg-card/80 group-hover:shadow-xl group-hover:shadow-black/5 dark:group-hover:shadow-black/20">
@@ -32,6 +39,7 @@
       
       {#if !imageError}
         <img
+          bind:this={flag}
           src={image}
           alt="{name} flag"
           class="w-full h-full object-cover transition-all duration-700 {imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-105'} group-hover:scale-110"
@@ -77,10 +85,12 @@
           <span class="text-foreground font-semibold text-right ml-3">{region}</span>
         </div>
         
-        <div class="flex items-start justify-between">
-          <span class="text-muted-foreground font-medium min-w-0 flex-shrink-0">Capital</span>
-          <span class="text-foreground font-semibold text-right ml-3 line-clamp-1">{capital}</span>
-        </div>
+        {#if capital}
+          <div class="flex items-start justify-between">
+            <span class="text-muted-foreground font-medium min-w-0 flex-shrink-0">Capital</span>
+            <span class="text-foreground font-semibold text-right ml-3 line-clamp-1">{capital}</span>
+          </div>
+        {/if}
       </div>
       
       <!-- Subtle call-to-action -->
